@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BusGo Bus Booking</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+[hidden]{display:none!important}
+/* VOICE everyday consumer travel site
+   IDEA an Indian intercity bus ticket: route line, stops, seat numbers, PNR stub
+   PICTURE a big illustrated bus driving along a dotted route between two city pins in the hero
+   COLOUR electric blue ground, white panels, sunflower yellow accent, ink near-black
+   TYPE Familjen Grotesk + Inter
+   LAYOUT laptop: search card overlaps hero bottom, bus scene full width; phone: title, bus, stacked form */
+:root{color-scheme:light dark;--blue:#2140e0;--blue2:#1830b8;--sun:#ffd23f;--bg:light-dark(#ffffff,#0d1024);--panel:light-dark(#ffffff,#161a36);--soft:light-dark(#f1f3fc,#1c2145);--ink:light-dark(#11142a,#eef0ff);--mute:light-dark(#5a5f7a,#a3a8c9);--line:light-dark(#dfe2f0,#2b315c);--ok:light-dark(#0f8a4f,#3ed08a);--bad:light-dark(#c62b3b,#ff7080)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Familjen Grotesk",Inter,sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{background:var(--blue);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 14px);padding-bottom:0}
+nav{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.logo{font:700 24px "Familjen Grotesk",sans-serif;display:flex;align-items:center;gap:8px;text-decoration:none}
+.logo i{width:30px;height:30px;border-radius:8px;background:var(--sun);display:grid;place-items:center;font-style:normal;color:var(--blue);font-size:18px}
+nav .links{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap}
+nav .links a{text-decoration:none;opacity:.9;font-weight:500}
+nav .links a:hover{opacity:1;text-decoration:underline}
+.hero{display:grid;grid-template-columns:minmax(0,1fr);padding-top:28px}
+.hero h1{font-size:clamp(34px,5vw,52px);max-width:15ch}
+.hero p{max-width:52ch;opacity:.9;margin:10px 0 0}
+.scene{position:relative;height:clamp(170px,22vw,250px);margin-top:10px}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.search{background:var(--panel);color:var(--ink);border-radius:18px;padding:18px;box-shadow:0 10px 30px rgba(10,20,80,.18);display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr) minmax(0,.8fr) auto;gap:10px;align-items:end;margin-top:-36px;position:relative}
+.field label{display:block;font-size:13px;color:var(--mute);font-weight:600;margin-bottom:4px}
+select,input{width:100%;font:16px Inter,sans-serif;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+select:focus,input:focus{outline:2px solid var(--blue);border-color:var(--blue)}
+.swap{height:48px;width:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--soft);color:var(--ink);font-size:18px}
+.swap:hover{transform:rotate(180deg);transition:.3s}
+.btn{background:var(--sun);color:#11142a;border:0;border-radius:10px;padding:13px 22px;font-weight:700;min-height:48px}
+.btn:hover{filter:brightness(.95)}
+.btn.blue{background:var(--blue);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.err{color:var(--bad);font-size:14px;margin:8px 0 0;min-height:1em}
+.dates{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:7px 14px;font-size:14px;font-weight:600}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.results{display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px;align-items:start}
+.filters{background:var(--soft);border-radius:14px;padding:16px;position:sticky;top:12px}
+.filters h3{font-size:17px;margin:14px 0 8px}.filters h3:first-child{margin-top:0}
+.filters label{display:flex;gap:8px;align-items:center;font-size:15px;padding:3px 0}
+.filters input{width:auto;accent-color:var(--blue)}
+.rhead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.rhead h2{font-size:clamp(24px,3vw,32px)}
+.rhead select{width:auto}
+.bus{border:1.5px solid var(--line);border-radius:14px;margin-bottom:14px;background:var(--panel);overflow:hidden}
+.brow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) auto;gap:16px;padding:16px;align-items:center}
+.op b{font-size:17px;display:block}
+.op small{color:var(--mute)}
+.tag{display:inline-block;font-size:13px;background:var(--soft);border-radius:6px;padding:2px 8px;margin:6px 6px 0 0}
+.rate{background:var(--ok);color:#fff}
+.times{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
+.times strong{font-size:22px;font-family:"Familjen Grotesk",sans-serif;white-space:nowrap}
+.times small{display:block;color:var(--mute);font-size:13px}
+.dur{text-align:center;font-size:13px;color:var(--mute);border-top:2px dashed var(--line);padding-top:4px}
+.price{text-align:right}
+.price strong{font-size:24px;font-family:"Familjen Grotesk",sans-serif;white-space:nowrap;display:block}
+.price small{color:var(--mute);display:block;margin-bottom:6px}
+.panel{border-top:1.5px solid var(--line);background:var(--soft);padding:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:20px}
+.deck{background:var(--panel);border-radius:12px;padding:14px;display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.deck h4{margin:0 0 8px;font-size:14px;color:var(--mute)}
+.grid{display:grid;gap:7px}
+.seat{width:38px;height:38px;border-radius:7px 7px 4px 4px;border:1.5px solid var(--ok);background:var(--panel);color:var(--ink);font-size:12px;font-weight:600;padding:0}
+.seat.sl{height:70px}
+.seat:hover:not(:disabled){background:color-mix(in srgb,var(--ok) 15%,transparent)}
+.seat.sel{background:var(--ok);color:#fff}
+.seat.lady{border-color:#d6458f}
+.seat:disabled{background:var(--line);border-color:var(--line);color:var(--mute);cursor:not-allowed}
+.gap{width:20px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:10px;justify-content:center}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px;border:1.5px solid var(--ok)}
+.legend .l2::before{background:var(--ok)}.legend .l3::before{background:var(--line);border-color:var(--line)}.legend .l4::before{border-color:#d6458f}
+.sum{background:var(--panel);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.sum .line{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.sum .tot{font-weight:700;font-size:18px;border-top:1.5px solid var(--line);padding-top:10px}
+.pax{display:grid;grid-template-columns:minmax(0,1.4fr) 80px minmax(0,1fr);gap:8px;margin-bottom:8px}
+.pax b{grid-column:1/-1;font-size:14px}
+.empty{text-align:center;padding:40px;color:var(--mute);background:var(--soft);border-radius:14px}
+.routes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin-top:18px}
+.route{border:1.5px solid var(--line);border-radius:14px;padding:16px;background:var(--panel);text-align:left;color:var(--ink)}
+.route:hover{border-color:var(--blue)}
+.route b{display:block;font-size:17px}.route span{color:var(--mute);font-size:14px}
+.offers{background:var(--blue);color:#fff}
+.offers .routes{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.offer{background:var(--blue2);border-radius:14px;padding:18px;border:2px dashed rgba(255,255,255,.35)}
+.offer code{background:var(--sun);color:#11142a;padding:3px 8px;border-radius:6px;font-weight:700}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:22px;margin-top:18px}
+.why h3{font-size:19px;margin:10px 0 4px}.why p{margin:0;color:var(--mute)}
+.ico{width:46px;height:46px;border-radius:12px;background:var(--soft);display:grid;place-items:center}
+footer{background:#0c0f24;color:#c9cdea;font-size:15px}
+footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:20px}
+footer h4{color:#fff;margin:0 0 8px}footer p{margin:4px 0}
+.overlay{position:fixed;inset:0;background:rgba(8,10,30,.6);display:grid;place-items:center;padding:16px;z-index:20;overflow-y:auto}
+.ticket{background:var(--panel);color:var(--ink);border-radius:18px;max-width:520px;width:100%;overflow:hidden}
+.ticket .top{background:var(--blue);color:#fff;padding:18px 20px}
+.ticket .body{padding:18px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
+.ticket .body div small{display:block;color:var(--mute);font-size:13px}
+.ticket .stub{border-top:2px dashed var(--line);padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.pnr{font:700 22px "Familjen Grotesk",sans-serif;letter-spacing:.06em}
+.note{font-size:13px;color:var(--mute)}
+@media(max-width:900px){.search{grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr)}.search .d,.search .go{grid-column:span 3}.results{grid-template-columns:minmax(0,1fr)}.filters{position:static}.panel{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){nav .links{display:none}.brow{grid-template-columns:minmax(0,1fr)}.price{text-align:left;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.price small{margin:0}.search{grid-template-columns:minmax(0,1fr)}.search .d,.search .go{grid-column:auto}.swap{justify-self:center;transform:rotate(90deg)}.pax{grid-template-columns:minmax(0,1fr) 70px}.pax select{grid-column:1/-1}.ticket .body{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){#busG{animation:none!important}}
+@keyframes drive{0%{transform:translateX(-4%)}100%{transform:translateX(4%)}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <nav>
+   <a class="logo" href="#top"><i>B</i>BusGo</a>
+   <div class="links"><a href="#book">Book</a><a href="#routes">Routes</a><a href="#offers">Offers</a><a href="#help">Help</a></div>
+  </nav>
+  <div class="hero">
+   <h1>Book bus tickets across South &amp; West India</h1>
+   <p>2,400+ operators, live seat maps and instant e-tickets. Pick your seat, board, sleep, arrive.</p>
+  </div>
+  <div class="scene" id="scene"></div>
+ </div>
+</header>
+
+<section class="band" id="book" style="padding-top:0">
+ <div class="wrap">
+  <form class="search" id="searchForm">
+   <div class="field"><label for="from">From</label><select id="from"></select></div>
+   <button type="button" class="swap" id="swap" aria-label="Swap cities">⇄</button>
+   <div class="field"><label for="to">To</label><select id="to"></select></div>
+   <div class="field d"><label for="date">Travel date</label><input type="date" id="date"></div>
+   <button class="btn go" type="submit">Search buses</button>
+  </form>
+  <p class="err" id="err"></p>
+  <div class="dates" id="dates"></div>
+ </div>
+</section>
+
+<section class="band" id="results" style="padding-top:8px">
+ <div class="wrap results">
+  <aside class="filters">
+   <h3>Bus type</h3>
+   <label><input type="checkbox" id="fAC"> AC</label>
+   <label><input type="checkbox" id="fSl"> Sleeper</label>
+   <label><input type="checkbox" id="fSe"> Seater</label>
+   <h3>Departure</h3>
+   <label><input type="checkbox" class="fT" value="0"> Before 6 AM</label>
+   <label><input type="checkbox" class="fT" value="1"> 6 AM – 12 PM</label>
+   <label><input type="checkbox" class="fT" value="2"> 12 PM – 6 PM</label>
+   <label><input type="checkbox" class="fT" value="3"> After 6 PM</label>
+   <h3>Max price</h3>
+   <input type="range" id="fP" min="400" max="3000" step="50" value="3000" style="padding:0;border:0">
+   <div class="note" id="fPv">Up to ₹3,000</div>
+  </aside>
+  <div>
+   <div class="rhead"><div><h2 id="rTitle"></h2><div class="note" id="rSub"></div></div>
+    <select id="sort" aria-label="Sort"><option value="dep">Earliest departure</option><option value="price">Lowest price</option><option value="rating">Highest rated</option><option value="dur">Fastest</option></select></div>
+   <div id="list"></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="routes" style="background:var(--soft)">
+ <div class="wrap"><h2 style="font-size:clamp(26px,3vw,36px)">Popular routes</h2><div class="routes" id="popular"></div></div>
+</section>
+
+<section class="band offers" id="offers">
+ <div class="wrap"><h2 style="font-size:clamp(26px,3vw,36px)">Offers this week</h2>
+  <div class="routes">
+   <div class="offer"><h3>Flat ₹150 off</h3><p>On your first booking above ₹600.</p><code>FIRST150</code></div>
+   <div class="offer"><h3>10% off sleepers</h3><p>Overnight AC sleeper trips, up to ₹200.</p><code>NIGHT10</code></div>
+   <div class="offer"><h3>Group of 4+?</h3><p>Extra 5% off when you book four seats together.</p><code>GANG5</code></div>
+  </div></div>
+</section>
+
+<section class="band" id="help">
+ <div class="wrap"><h2 style="font-size:clamp(26px,3vw,36px)">Why travel with BusGo</h2>
+  <div class="why">
+   <div><div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></div><h3>Live seat maps</h3><p>See exactly which seats are free and pick your favourite window.</p></div>
+   <div><div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h3>Free cancellation</h3><p>Cancel up to 12 hours before departure for a full refund on most buses.</p></div>
+   <div><div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2"><path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></div><h3>Live bus tracking</h3><p>Know where your bus is and share your trip with family.</p></div>
+   <div><div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2"><path d="M4 12a8 8 0 0 1 16 0v4a2 2 0 0 1-2 2h-1v-6h3M4 12v4a2 2 0 0 0 2 2h1v-6H4"/></svg></div><h3>24×7 support</h3><p>Call 080-5550-1234 or write to help@busgo.example any time.</p></div>
+  </div></div>
+</section>
+
+<footer class="band">
+ <div class="wrap cols">
+  <div><a class="logo" href="#top" style="color:#fff"><i>B</i>BusGo</a><p style="margin-top:10px">A demo bus booking site. Operators, fares and timings are sample data.</p></div>
+  <div><h4>Company</h4><p>About us</p><p>Careers</p><p>Partner with us</p></div>
+  <div><h4>Support</h4><p>Cancel a ticket</p><p>Refund status</p><p>FAQs</p></div>
+  <div><h4>Contact</h4><p>080-5550-1234</p><p>help@busgo.example</p><p>MG Road, Bengaluru 560001</p></div>
+ </div>
+</footer>
+
+<div class="overlay" id="ov" hidden></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const CITIES={Bengaluru:[12.97,77.59],Chennai:[13.08,80.27],Hyderabad:[17.38,78.48],Mumbai:[19.07,72.87],Pune:[18.52,73.85],Goa:[15.49,73.83],Mysuru:[12.30,76.64],Kochi:[9.93,76.26],Coimbatore:[11.01,76.96],Mangaluru:[12.91,74.85],Vijayawada:[16.50,80.64],Madurai:[9.92,78.12]};
+const OPS=["Nandi Travels","Kaveri Roadways","Deccan Star","Coastal Express","SkyLine Sleepers","Malnad Tours","Sahyadri Connect","Green Line Bus"];
+const TYPES=[{n:"AC Sleeper (2+1)",ac:1,sl:1,m:1.55},{n:"Volvo Multi-Axle AC Seater (2+2)",ac:1,sl:0,m:1.2},{n:"Non-AC Sleeper (2+1)",ac:0,sl:1,m:1.1},{n:"AC Seater / Sleeper (2+1)",ac:1,sl:1,m:1.4},{n:"Non-AC Seater (2+2)",ac:0,sl:0,m:.8}];
+const names=Object.keys(CITIES);
+const fmt=n=>"₹"+Math.round(n).toLocaleString("en-IN");
+const pad=n=>String(n).padStart(2,"0");
+const tstr=m=>{m=((m%1440)+1440)%1440;let h=Math.floor(m/60),am=h<12?"AM":"PM";h=h%12||12;return h+":"+pad(m%60)+" "+am};
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const parse=s=>{const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const nice=s=>parse(s).toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short"});
+function rng(seed){let s=seed%2147483647||7;return()=>(s=s*16807%2147483647)/2147483647}
+function hash(t){let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)+1}
+function km(a,b){const[p,q]=[CITIES[a],CITIES[b]],r=Math.PI/180;const x=Math.sin((q[0]-p[0])*r/2)**2+Math.cos(p[0]*r)*Math.cos(q[0]*r)*Math.sin((q[1]-p[1])*r/2)**2;return Math.round(6371*2*Math.asin(Math.sqrt(x))*1.3)}
+
+const S={from:"Bengaluru",to:"Goa",date:today(),buses:[],open:null,sel:[],step:"seats"};
+
+// selects
+const opts=names.map(c=>`<option>${c}</option>`).join("");
+$("#from").innerHTML=opts;$("#to").innerHTML=opts;
+$("#from").value=S.from;$("#to").value=S.to;
+$("#date").value=S.date;$("#date").min=today();
+
+// hero scene
+function scene(){const el=$("#scene"),W=el.clientWidth,H=el.clientHeight;const y=H*.72,bw=Math.min(300,W*.42),bh=bw*.42,bx=W/2-bw/2,by=y-bh-10;
+ let dots="";for(let x=40;x<W-40;x+=18)dots+=`<circle cx="${x}" cy="${y+16}" r="2.5" fill="#fff" opacity=".45"/>`;
+ let hills="";const r=rng(42);for(let i=0;i<9;i++){const cx=r()*W,w=120+r()*200,h=30+r()*50;hills+=`<path d="M${cx-w/2} ${y} Q${cx} ${y-h*2} ${cx+w/2} ${y}Z" fill="#3a57f0" opacity="${.5+r()*.4}"/>`}
+ const pin=(x,l,a)=>`<g transform="translate(${x},${y+16})"><path d="M0 0c-10-14-14-20-14-27a14 14 0 0 1 28 0c0 7-4 13-14 27z" fill="${a?"#ffd23f":"#fff"}"/><circle cy="-27" r="5" fill="#2140e0"/><text y="22" text-anchor="middle" fill="#fff" font-size="14" font-weight="600" font-family="Inter">${l}</text></g>`;
+ el.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${hills}<rect x="0" y="${y}" width="${W}" height="${H-y}" fill="#1830b8"/>${dots}
+ ${pin(Math.max(40,W*.08),S.from,0)}${pin(Math.min(W-40,W*.92),S.to,1)}
+ <g id="busG" style="animation:drive 3s ease-in-out infinite alternate">
+  <ellipse cx="${bx+bw/2}" cy="${y+2}" rx="${bw*.5}" ry="6" fill="#0c1a80" opacity=".5"/>
+  <rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="${bh*.22}" fill="#ffd23f"/>
+  <rect x="${bx}" y="${by+bh*.62}" width="${bw}" height="${bh*.14}" fill="#f2a900"/>
+  ${[0,1,2,3].map(i=>`<rect x="${bx+bw*.06+i*bw*.19}" y="${by+bh*.14}" width="${bw*.16}" height="${bh*.34}" rx="4" fill="#bfe0ff"/>`).join("")}
+  <rect x="${bx+bw*.83}" y="${by+bh*.14}" width="${bw*.13}" height="${bh*.52}" rx="5" fill="#9ed0ff"/>
+  <rect x="${bx+bw*.06}" y="${by+bh*.53}" width="${bw*.35}" height="${bh*.06}" rx="2" fill="#2140e0"/>
+  <circle cx="${bx+bw*.98}" cy="${by+bh*.8}" r="${bh*.06}" fill="#fff"/>
+  ${[.22,.76].map(f=>`<circle cx="${bx+bw*f}" cy="${by+bh}" r="${bh*.17}" fill="#11142a"/><circle cx="${bx+bw*f}" cy="${by+bh}" r="${bh*.07}" fill="#ccc"/>`).join("")}
+ </g></svg>`}
+const sro=new ResizeObserver(scene);sro.observe($("#scene"));
+
+function gen(){const d=km(S.from,S.to),r=rng(hash(S.from+S.to+S.date)),n=7+Math.floor(r()*4),list=[];
+ for(let i=0;i<n;i++){const t=TYPES[Math.floor(r()*TYPES.length)],dep=Math.floor(r()*96)*15,dur=Math.round(d/(52+r()*14)*60/15)*15;
+  list.push({id:i,op:OPS[Math.floor(r()*OPS.length)],type:t,dep,dur,price:Math.round(Math.max(350,d*t.m*(.9+r()*.35))/10)*10,rating:(3.4+r()*1.5).toFixed(1),seed:hash(S.date+i+S.from)})}
+ S.buses=list;S.open=null;S.sel=[]}
+
+function seatsFor(b){const r=rng(b.seed),out=[];const total=b.type.sl?30:40;
+ for(let i=1;i<=total;i++)out.push({n:(b.type.sl?(i<=15?"L":"U"):"")+(b.type.sl?((i-1)%15+1):i),booked:r()<.38,lady:r()<.08});return out}
+
+function filtered(){const ac=$("#fAC").checked,sl=$("#fSl").checked,se=$("#fSe").checked,ts=[...document.querySelectorAll(".fT:checked")].map(x=>+x.value),mp=+$("#fP").value;
+ let l=S.buses.filter(b=>(!ac||b.type.ac)&&(!(sl||se)||(sl&&b.type.sl)||(se&&!b.type.sl))&&(!ts.length||ts.includes(Math.min(3,Math.floor(b.dep/360))))&&b.price<=mp);
+ const k=$("#sort").value;l.sort((a,b)=>k==="price"?a.price-b.price:k==="rating"?b.rating-a.rating:k==="dur"?a.dur-b.dur:a.dep-b.dep);return l}
+
+function render(){$("#rTitle").textContent=`${S.from} → ${S.to}`;
+ const l=filtered();$("#rSub").textContent=`${nice(S.date)} · ${km(S.from,S.to)} km · ${l.length} of ${S.buses.length} buses`;
+ if(!l.length){$("#list").innerHTML=`<div class="empty"><h3>No buses match these filters</h3><p>Try clearing a filter or raising the price limit.</p></div>`;return}
+ $("#list").innerHTML=l.map(b=>{const left=seatsFor(b).filter(s=>!s.booked).length;return `<article class="bus">
+  <div class="brow">
+   <div class="op"><b>${b.op}</b><small>${b.type.n}</small><br><span class="tag rate">★ ${b.rating}</span><span class="tag">${left} seats left</span>${b.type.ac?'<span class="tag">Charging point</span>':""}</div>
+   <div class="times"><div><strong>${tstr(b.dep)}</strong><small>${S.from}</small></div><div class="dur">${Math.floor(b.dur/60)}h ${pad(b.dur%60)}m</div><div style="text-align:right"><strong>${tstr(b.dep+b.dur)}</strong><small>${S.to}${b.dep+b.dur>=1440?" · next day":""}</small></div></div>
+   <div class="price"><small>Starts from</small><strong>${fmt(b.price)}</strong><button class="btn blue" data-open="${b.id}">${S.open===b.id?"Hide seats":"Select seats"}</button></div>
+  </div>${S.open===b.id?panel(b):""}</article>`}).join("")}
+
+function panel(b){const seats=seatsFor(b),sl=b.type.sl;
+ const deck=(arr,label)=>{const cols=sl?3:4;let h=`<div><h4>${label}</h4><div class="grid" style="grid-template-columns:repeat(${cols+1},auto)">`;
+  arr.forEach((s,i)=>{const c=i%cols;if(c===(sl?1:2))h+=`<div class="gap"></div>`;h+=`<button class="seat ${sl?"sl":""} ${s.lady?"lady":""} ${S.sel.includes(s.n)?"sel":""}" data-seat="${s.n}" ${s.booked?"disabled":""} title="Seat ${s.n}">${s.n}</button>`});return h+`</div></div>`};
+ const fare=b.price,count=S.sel.length,gst=Math.round(fare*count*.05);
+ const pts=["Main bus stand","City railway station","Ring road junction","Airport road toll"];
+ let right;
+ if(S.step==="seats")right=`<div class="sum"><h3>Your trip</h3>
+  <div class="field"><label for="bp">Boarding point</label><select id="bp">${pts.map((p,i)=>`<option>${tstr(b.dep+i*20)} · ${S.from} ${p}</option>`).join("")}</select></div>
+  <div class="field"><label for="dp">Dropping point</label><select id="dp">${pts.map((p,i)=>`<option>${tstr(b.dep+b.dur+i*15)} · ${S.to} ${p}</option>`).join("")}</select></div>
+  <div class="line"><span>Seats</span><span>${count?S.sel.join(", "):"None yet"}</span></div>
+  <div class="line"><span>Fare (${count} × ${fmt(fare)})</span><span>${fmt(fare*count)}</span></div>
+  <div class="line"><span>GST 5%</span><span>${fmt(gst)}</span></div>
+  <div class="line tot"><span>Total</span><span>${fmt(fare*count+gst)}</span></div>
+  <button class="btn" id="cont" ${count?"":"disabled"}>Continue</button><span class="note">Up to 6 seats per booking.</span></div>`;
+ else right=`<form class="sum" id="paxF"><h3>Passenger details</h3>
+  ${S.sel.map((s,i)=>`<div class="pax"><b>Seat ${s}</b><input required id="pn${i}" placeholder="Full name" value="${i?"":"Ravi Kumar"}"><input required id="pa${i}" type="number" min="1" max="99" placeholder="Age" value="${i?"":"29"}"><select id="pg${i}"><option>Male</option><option>Female</option><option>Other</option></select></div>`).join("")}
+  <div class="field"><label for="ph">Mobile number</label><input id="ph" required inputmode="tel" pattern="[0-9]{10}" placeholder="10-digit number" value="9876543210"></div>
+  <div class="field"><label for="em">Email for e-ticket</label><input id="em" type="email" required placeholder="you@example.com"></div>
+  <div class="field"><label for="cp">Coupon code</label><input id="cp" placeholder="FIRST150, NIGHT10, GANG5"></div>
+  <div class="line tot"><span>Total</span><span id="payT">${fmt(fare*count+gst)}</span></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" style="background:var(--soft);color:var(--ink)" id="back">Back</button><button class="btn" style="flex:1">Pay &amp; book</button></div>
+  <span class="note">Demo checkout: no payment is taken.</span></form>`;
+ return `<div class="panel"><div><div class="deck">${sl?deck(seats.slice(0,15),"Lower deck")+deck(seats.slice(15),"Upper deck"):deck(seats,"Seats · driver at front")}</div>
+  <div class="legend"><span>Available</span><span class="l2">Selected</span><span class="l3">Booked</span><span class="l4">Ladies only</span></div></div>${right}</div>`}
+
+function discount(code,b,sub){code=(code||"").trim().toUpperCase();
+ if(code==="FIRST150"&&sub>=600)return 150;if(code==="NIGHT10"&&b.type.sl&&b.type.ac)return Math.min(200,Math.round(sub*.1));if(code==="GANG5"&&S.sel.length>=4)return Math.round(sub*.05);return 0}
+
+function ticket(b){const r=rng(Date.now()),pnr="BG"+Math.floor(r()*9e7+1e7),sub=b.price*S.sel.length,gst=Math.round(sub*.05),d=discount($("#cp").value,b,sub);
+ const pax=S.sel.map((s,i)=>`${$("#pn"+i).value} (${$("#pa"+i).value}) · ${s}`).join("<br>");
+ const esc=t=>t.replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+ $("#ov").innerHTML=`<div class="ticket" role="dialog" aria-label="Booking confirmed"><div class="top"><div style="font-weight:600;opacity:.85">Booking confirmed ✓</div><h2 style="font-size:28px;margin-top:4px">${S.from} → ${S.to}</h2><div>${nice(S.date)} · ${esc(b.op)}</div></div>
+  <div class="body"><div><small>Departs</small><b>${tstr(b.dep)}</b></div><div><small>Arrives</small><b>${tstr(b.dep+b.dur)}</b></div>
+  <div style="grid-column:1/-1"><small>Boarding</small>${esc(S.bp)}</div><div style="grid-column:1/-1"><small>Passengers</small>${pax.split("<br>").map(esc).join("<br>")}</div>
+  <div><small>Bus</small>${b.type.n}</div><div><small>Paid</small><b>${fmt(sub+gst-d)}</b>${d?` <span class="note">(saved ${fmt(d)})</span>`:""}</div></div>
+  <div class="stub"><div><small class="note">PNR</small><div class="pnr">${pnr}</div></div><button class="btn blue" id="done">Done</button></div></div>`;
+ $("#ov").hidden=false;$("#done").focus()}
+
+// events
+$("#searchForm").addEventListener("submit",e=>{e.preventDefault();const f=$("#from").value,t=$("#to").value,d=$("#date").value;
+ if(f===t){$("#err").textContent="From and To can't be the same city.";return}
+ if(!d||d<today()){$("#err").textContent="Pick today or a future date.";return}
+ $("#err").textContent="";Object.assign(S,{from:f,to:t,date:d,step:"seats"});gen();scene();dates();render();$("#results").scrollIntoView({behavior:"smooth"})});
+$("#swap").onclick=()=>{const a=$("#from").value;$("#from").value=$("#to").value;$("#to").value=a};
+function dates(){const base=parse(today());let h="";for(let i=0;i<6;i++){const d=new Date(base);d.setDate(d.getDate()+i);const s=iso(d);h+=`<button class="chip ${s===S.date?"on":""}" data-d="${s}">${i===0?"Today":i===1?"Tomorrow":nice(s)}</button>`}$("#dates").innerHTML=h}
+$("#dates").onclick=e=>{const d=e.target.dataset.d;if(!d)return;$("#date").value=d;$("#searchForm").requestSubmit()};
+document.querySelectorAll(".filters input").forEach(i=>i.addEventListener("input",()=>{$("#fPv").textContent="Up to "+fmt($("#fP").value);render()}));
+$("#sort").onchange=render;
+$("#list").addEventListener("click",e=>{const o=e.target.closest("[data-open]"),s=e.target.closest("[data-seat]");
+ if(o){const id=+o.dataset.open;S.open=S.open===id?null:id;S.sel=[];S.step="seats";render();return}
+ if(s){const n=s.dataset.seat;if(S.sel.includes(n))S.sel=S.sel.filter(x=>x!==n);else if(S.sel.length<6)S.sel.push(n);render();return}
+ if(e.target.id==="cont"){S.bp=$("#bp").value;S.step="pax";render()}
+ if(e.target.id==="back"){S.step="seats";render()}});
+$("#list").addEventListener("input",e=>{if(e.target.id!=="cp")return;const b=S.buses.find(x=>x.id===S.open),sub=b.price*S.sel.length,d=discount(e.target.value,b,sub);$("#payT").textContent=fmt(sub+Math.round(sub*.05)-d)+(d?` (−${fmt(d)})`:"")});
+$("#list").addEventListener("submit",e=>{e.preventDefault();if(e.target.id==="paxF")ticket(S.buses.find(x=>x.id===S.open))});
+$("#ov").addEventListener("click",e=>{if(e.target.id==="done"||e.target.id==="ov"){$("#ov").hidden=true;S.open=null;S.sel=[];S.step="seats";gen();render()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#ov").hidden)$("#done").click()});
+
+// popular
+const POP=[["Bengaluru","Goa"],["Bengaluru","Chennai"],["Hyderabad","Bengaluru"],["Mumbai","Pune"],["Bengaluru","Kochi"],["Chennai","Madurai"],["Bengaluru","Mysuru"],["Pune","Goa"]];
+$("#popular").innerHTML=POP.map(([a,b])=>{const d=km(a,b);return `<button class="route" data-a="${a}" data-b="${b}"><b>${a} → ${b}</b><span>${d} km · from ${fmt(Math.max(350,Math.round(d*.8/10)*10))}</span></button>`}).join("");
+$("#popular").onclick=e=>{const r=e.target.closest(".route");if(!r)return;$("#from").value=r.dataset.a;$("#to").value=r.dataset.b;$("#searchForm").requestSubmit()};
+
+gen();dates();render();
+}
+</script>
+</body>
+</html>
